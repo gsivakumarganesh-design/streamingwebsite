@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VelvetView | Cinematic Streaming</title>
+    <style>
+        /* --- VARIABLES & RESET --- */
+        :root {
+            --bg-deep: #0a0a0c;
+            --bg-card: #18181b;
+            --bg-modal: #121214;
+            --primary: #6d28d9; /* Deep Violet */
+            --accent: #d946ef; /* Fuchsia */
+            --text-main: #ffffff;
+            --text-muted: #a1a1aa;
+            --shadow-card: 0 4px 6px -1px rgba(0, 0, 0, 0.5);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --nav-height: 70px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background-color: var(--bg-deep);
+            color: var(--text-main);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            overflow-x: hidden;
+            padding-bottom: 50px;
+        }
+
+        /* --- SCROLLBAR --- */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: var(--bg-deep); }
+        ::-webkit-scrollbar-thumb { background: #333; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #555; }
+
+        /* --- NAVIGATION --- */
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            height: var(--nav-height);
+            background: linear-gradient(to bottom, rgba(10,10,12, 0.95) 0%, rgba(10,10,12, 0) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 4%;
+            z-index: 100;
+            transition: background 0.3s;
+        }
+
+        nav.scrolled {
+            background: var(--bg-deep);
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .brand {
+            font-size: 1.8rem;
+            font-weight: 800;
+            background: linear-gradient(to right, #c084fc, #db2777);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -1px;
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .add-btn {
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: var(--transition);
+        }
+
+        .add-btn:hover { background: rgba(255,255,255,0.2); }
+
+        .user-avatar {
+            width: 35px;
+            height: 35px;
+            border-radius: 4px;
+            background: #333;
+            background-image: url('https://picsum.photos/seed/user/100/100');
+            background-size: cover;
+        }
+
+        /* --- HERO SECTION --- */
+        .hero {
+            height: 80vh;
+            width: 100%;
+            position: relative;
+            display: flex;
+            align-items: center;
+            padding: 0 4%;
+            margin-bottom: -100px; /* Overlap with rows */
+            z-index: 1;
+        }
+
+        .hero-bg {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(to top, var(--bg-deep) 10%, transparent 100%),
+                        linear-gradient(to right, rgba(0,0,0,0.8) 0%, transparent 60%),
+                        url('https://picsum.photos/seed/cinema/1920/1080') no-repeat center/cover;
+            z-index: -1;
+            mask-image: linear-gradient(to bottom, black 60%, transparent 100%);
+        }
+
+        .hero-content {
+            max-width: 600px;
+            margin-top: 50px;
+        }
+
+        .hero-badge {
+            background: rgba(109, 40, 217, 0.5);
+            border: 1px solid rgba(167, 139, 250, 0.3);
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 700;
+            display: inline-block;
+            margin-bottom: 1rem;
+            backdrop-filter: blur(5px);
+        }
+
+        .hero h1 {
+            font-size: 3.5rem;
+            line-height: 1.1;
+            margin-bottom: 1rem;
+            text-shadow: 0 4px 20px rgba(0,0,0,0.8);
+        }
+
+        .hero p {
+            color: #d4d4d8;
+            font-size: 1.1rem;
+            margin-bottom: 2rem;
+            line-height: 1.6;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.8);
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .btn-primary {
+            background: white;
+            color: black;
+            padding: 0.8rem 2rem;
+            border-radius: 4px;
+            font-weight: 700;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            cursor: pointer;
+            border: none;
+            transition: transform 0.2s;
+        }
+        
+        .btn-primary:hover { transform: scale(1.05); }
+
+        .btn-secondary {
+            background: rgba(109, 109, 110, 0.7);
+            color: white;
+            padding: 0.8rem 2rem;
+            border-radius: 4px;
+            font-weight: 700;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            cursor: pointer;
+            border: none;
+            backdrop-filter: blur(5px);
+        }
+        
+        .btn-secondary:hover { background: rgba(109, 109, 110, 0.4); }
+
+        /* --- CONTENT ROWS --- */
+        .category-section {
+            position: relative;
+            z-index: 10;
+            padding-left: 4%;
+            margin-bottom: 3rem;
+        }
+
+        .category-title {
+            font-size: 1.4rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: #e4e4e7;
+            display: flex;
+            align-items: center;
+        }
+
+        .row-container {
+            display: flex;
+            gap: 0.5rem;
+            overflow-x: auto;
+            padding-right: 4%;
+            padding-bottom: 2rem; /* Space for hover scale */
+            scroll-behavior: smooth;
+        }
+
+        .card {
+            min-width: 280px;
+            height: 160px;
+            position: relative;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: var(--transition);
+            background-color: #27272a;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        .card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: var(--transition);
+        }
+
+        .card:hover {
+            transform: scale(1.1);
+            z-index: 20;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.8);
+            border: 2px solid rgba(255,255,255,0.1);
+        }
+
+        .card-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(0,0,0,0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .card:hover .card-overlay { opacity: 1; }
+
+        .play-icon {
+            width: 48px;
+            height: 48px;
+            background: rgba(255,255,255,0.2);
+            backdrop-filter: blur(4px);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid white;
+        }
+
+        /* --- CINEMA MODAL (PLAYER) --- */
+        .cinema-modal {
+            position: fixed;
+            inset: 0;
+            background: var(--bg-modal);
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.4s ease;
+        }
+
+        .cinema-modal.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .modal-header {
+            height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 2rem;
+            background: rgba(0,0,0,0.8);
+        }
+
+        .close-btn {
+            background: transparent;
+            border: none;
+            color: white;
+            font-size: 2rem;
+            cursor: pointer;
+            line-height: 1;
+        }
+
+        .modal-content {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            width: 100%;
+        }
+
+        .player-wrapper {
+            width: 100%;
+            max-width: 1200px;
+            aspect-ratio: 16/9;
+            background: black;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.8);
+            border-radius: 8px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        #player { width: 100%; height: 100%; }
+
+        .video-meta {
+            max-width: 1200px;
+            width: 100%;
+            margin-top: 1.5rem;
+            padding: 0 1rem;
+        }
+
+        .video-meta h2 {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        /* --- ADD URL OVERLAY --- */
+        .add-overlay {
+            position: absolute;
+            top: 70px;
+            right: 4%;
+            background: #27272a;
+            padding: 1.5rem;
+            border-radius: 8px;
+            width: 320px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            display: none;
+            border: 1px solid rgba(255,255,255,0.1);
+            z-index: 101;
+        }
+
+        .add-overlay.active { display: block; animation: slideDown 0.2s ease; }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 0.75rem;
+            background: #18181b;
+            border: 1px solid #3f3f46;
+            color: white;
+            border-radius: 4px;
+            margin-bottom: 1rem;
+            outline: none;
+        }
+
+        .input-field:focus { border-color: var(--accent); }
+
+        .btn-submit {
+            width: 100%;
+            padding: 0.75rem;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        
+        .btn-submit:hover { background: #5b21b6; }
+
+        /* --- TOAST --- */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: white;
+            color: black;
+            padding: 12px 24px;
+            border-radius: 4px;
+            font-weight: 600;
+            opacity: 0;
+            transition: all 0.3s;
+            z-index: 2000;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+        
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 2.5rem; }
+            .hero-buttons { flex-direction: column; width: 50%; }
+            .modal-content { padding: 0; }
+            .player-wrapper { border-radius: 0; aspect-ratio: auto; height: 40vh; }
+            .nav-actions span { display: none; } /* Hide text on mobile nav */
+        }
+    </style>
+</head>
+<body>
+
+    <!-- NAVBAR -->
+    <nav id="navbar">
+        <div class="brand">VelvetView</div>
+        <div class="nav-actions">
+            <button class="add-btn" id="toggleAdd">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                    <line x1="12" y1="5" x2="12" y2="19"></line>
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                </svg>
+                <span>Add Video</span>
+            </button>
+            <div class="user-avatar" title="Profile"></div>
+        </div>
+    </nav>
+
+    <!-- ADD VIDEO DROPDOWN -->
+    <div class="add-overlay" id="addOverlay">
+        <p style="color: #a1a1aa; margin-bottom: 0.5rem; font-size: 0.9rem;">Paste YouTube Link</p>
+        <input type="text" class="input-field" id="urlInput" placeholder="https://youtube.com/watch?v=...">
+        <button class="btn-submit" id="submitAdd">Add to Queue</button>
+    </div>
+
+    <!-- HERO SECTION -->
+    <header class="hero">
+        <div class="hero-bg"></div>
+        <div class="hero-content">
+            <div class="hero-badge">#1 Trending Today</div>
+            <h1>Cinematic Experience.<br>Redefined.</h1>
+            <p>Stream your favorite YouTube content in a distraction-free, premium environment. Build your queue and enjoy the show.</p>
+            <div class="hero-buttons">
+                <button class="btn-primary" onclick="openDemoVideo()">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="black" stroke="black" stroke-width="2">
+                        <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                    </svg>
+                    Play Demo
+                </button>
+                <button class="btn-secondary" onclick="document.getElementById('toggleAdd').click()">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <line x1="12" y1="16" x2="12" y2="12"></line>
+                        <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                    </svg>
+                    More Info
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main>
+        <!-- MY QUEUE -->
+        <section class="category-section">
+            <h3 class="category-title">My Queue</h3>
+            <div class="row-container" id="queueRow">
+                <!-- Empty State -->
+                <div style="padding: 2rem; color: #555;">No videos in queue. Click "Add Video" to start.</div>
+            </div>
+        </section>
+
+        <!-- TRENDING (PRE-FILLED) -->
+        <section class="category-section">
+            <h3 class="category-title">Trending Now</h3>
+            <div class="row-container" id="trendingRow">
+                <!-- JS will populate this -->
+            </div>
+        </section>
+
+        <!-- CHILL VIBES -->
+        <section class="category-section">
+            <h3 class="category-title">Chill Vibes</h3>
+            <div class="row-container" id="chillRow">
+                <!-- JS will populate this -->
+            </div>
+        </section>
+    </main>
+
+    <!-- CINEMA MODAL -->
+    <div class="cinema-modal" id="cinemaModal">
+        <div class="modal-header">
+            <div class="brand" style="font-size: 1.2rem;">VelvetView</div>
+            <button class="close-btn" id="closeModal">&times;</button>
+        </div>
+        <div class="modal-content">
+            <div class="player-wrapper">
+                <div id="player"></div>
+            </div>
+            <div class="video-meta">
+                <h2 id="modalTitle">Video Title</h2>
+                <p style="color: #a1a1aa;">Added by User • <span id="modalId">Video ID</span></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST -->
+    <div class="toast" id="toast">Video Added!</div>
+
+    <!-- YOUTUBE API -->
+    <script src="https://www.youtube.com/iframe_api"></script>
+
+    <script>
+        // --- DATA & STATE ---
+        let player;
+        let myQueue = [];
+        
+        // Demo Data (Pre-filled videos)
+        const trendingVideos = [
+            { id: 'LXb3EKWsInQ', title: 'Nature 4K' },
+            { id: 'ysz5S6PUM-U', title: 'Lofi Hip Hop' },
+            { id: '5qap5aO4i9A', title: 'Lofi Girl' },
+            { id: 'jfKfPfyJRdk', title: 'Lofi Anime' }
+        ];
+
+        const chillVideos = [
+            { id: 'M7FIvfx5J10', title: 'Beautiful Relaxing Music' },
+            { id: 'eKFTSSKCzWA', title: 'Jazz Vibes' },
+            { id: 'Dx5qFachd3A', title: 'Rain Sounds' },
+            { id: '4b0r8fwYQ0w', title: 'Piano Relax' }
+        ];
+
+        // --- DOM ELEMENTS ---
+        const queueRow = document.getElementById('queueRow');
+        const trendingRow = document.getElementById('trendingRow');
+        const chillRow = document.getElementById('chillRow');
+        const modal = document.getElementById('cinemaModal');
+        const closeModal = document.getElementById('closeModal');
+        const modalTitle = document.getElementById('modalTitle');
+        const modalId = document.getElementById('modalId');
+        const navbar = document.getElementById('navbar');
+        const addOverlay = document.getElementById('addOverlay');
+        const toggleAddBtn = document.getElementById('toggleAdd');
+        const urlInput = document.getElementById('urlInput');
+        const submitAddBtn = document.getElementById('submitAdd');
+
+        // --- INITIALIZATION ---
+        window.onload = () => {
+            renderPreFilled(trendingVideos, trendingRow);
+            renderPreFilled(chillVideos, chillRow);
+        };
+
+        // YouTube API Ready
+        function onYouTubeIframeAPIReady() {
+            player = new YT.Player('player', {
+                height: '100%',
+                width: '100%',
+                playerVars: { 'autoplay': 1, 'playsinline': 1, 'rel': 0, 'modestbranding': 1 },
+                events: { 'onReady': () => console.log("Player Ready") }
+            });
+        }
+
+        // --- CORE FUNCTIONS ---
+
+        function extractVideoID(url) {
+            const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&v=)([^#\&\?]*).*/;
+            const match = url.match(regExp);
+            return (match && match[2].length === 11) ? match[2] : null;
+        }
+
+        // Create a Card Element
+        function createCard(videoObj, isRemovable = false, index = null) {
+            const div = document.createElement('div');
+            div.className = 'card';
+            div.onclick = () => openVideo(videoObj);
+
+            const img = document.createElement('img');
+            img.src = `https://img.youtube.com/vi/${videoObj.id}/mqdefault.jpg`;
+            img.alt = videoObj.title;
+            img.loading = "lazy";
+
+            const overlay = document.createElement('div');
+            overlay.className = 'card-overlay';
+            
+            const icon = document.createElement('div');
+            icon.className = 'play-icon';
+            icon.innerHTML = `<svg width="20" height="20" viewBox="0 0 24 24" fill="white"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>`;
+            
+            overlay.appendChild(icon);
+            div.appendChild(img);
+            div.appendChild(overlay);
+
+            // If removable, add small X button on hover (Logic simplified for CSS/HTML structure)
+            if(isRemovable) {
+                const removeBtn = document.createElement('div');
+                removeBtn.innerHTML = '×';
+                removeBtn.style.cssText = `
+                    position: absolute; top: 5px; right: 5px; 
+                    background: rgba(0,0,0,0.7); color: white; width: 24px; height: 24px;
+                    border-radius: 50%; display: flex; align-items: center; justify-content: center;
+                    cursor: pointer; z-index: 30; opacity: 0; transition: 0.2s;
+                `;
+                div.onmouseenter = () => removeBtn.style.opacity = '1';
+                div.onmouseleave = () => removeBtn.style.opacity = '0';
+                removeBtn.onclick = (e) => {
+                    e.stopPropagation();
+                    removeFromQueue(index);
+                };
+                div.appendChild(removeBtn);
+            }
+
+            return div;
+        }
+
+        function renderPreFilled(list, container) {
+            list.forEach(vid => {
+                container.appendChild(createCard(vid));
+            });
+        }
+
+        function renderQueue() {
+            queueRow.innerHTML = '';
+            if (myQueue.length === 0) {
+                queueRow.innerHTML = '<div style="padding: 2rem; color: #555;">No videos in queue. Click "Add Video" to start.</div>';
+                return;
+            }
+            myQueue.forEach((vid, index) => {
+                queueRow.appendChild(createCard(vid, true, index));
+            });
+        }
+
+        // --- INTERACTIONS ---
+
+        function openVideo(video) {
+            modalTitle.textContent = video.title;
+            modalId.textContent = video.id;
+            modal.classList.add('active');
+            
+            if(player && player.loadVideoById) {
+                player.loadVideoById(video.id);
+            }
+        }
+
+        function openDemoVideo() {
+            // Play the first trending video as demo
+            openVideo(trendingVideos[0]);
+        }
+
+        function closeVideoModal() {
+            modal.classList.remove('active');
+            if(player && player.stopVideo) {
+                player.stopVideo();
+            }
+        }
+
+        function addToQueue() {
+            const url = urlInput.value.trim();
+            const id = extractVideoID(url);
+
+            if (!id) {
+                showToast("Invalid URL", true);
+                return;
+            }
+
+            const newVideo = {
+                id: id,
+                title: `Custom Video: ${id}`
+            };
+
+            myQueue.push(newVideo);
+            renderQueue();
+            urlInput.value = '';
+            addOverlay.classList.remove('active');
+            showToast("Added to Queue");
+        }
+
+        function removeFromQueue(index) {
+            myQueue.splice(index, 1);
+            renderQueue();
+        }
+
+        // --- UI LISTENERS ---
+
+        toggleAddBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            addOverlay.classList.toggle('active');
+        });
+
+        // Close dropdown if clicking outside
+        document.addEventListener('click', (e) => {
+            if (!addOverlay.contains(e.target) && e.target !== toggleAddBtn && !toggleAddBtn.contains(e.target)) {
+                addOverlay.classList.remove('active');
+            }
+        });
+
+        submitAddBtn.addEventListener('click', addToQueue);
+        urlInput.addEventListener('keypress', (e) => { if(e.key === 'Enter') addToQueue(); });
+        closeModal.addEventListener('click', closeVideoModal);
+
+        // Navbar scroll effect
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) {
+                navbar.classList.add('scrolled');
+            } else {
+                navbar.classList.remove('scrolled');
+            }
+        });
+
+        // Toast Notification
+        function showToast(msg, isError = false) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.style.background = isError ? '#ef4444' : 'white';
+            toast.style.color = isError ? 'white' : 'black';
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+
+    </script>
+</body>
+</html>
